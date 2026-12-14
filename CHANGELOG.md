@@ -6,6 +6,31 @@
 
 ---
 
+## [0.1.39] — 2026-12-14
+
+### 改动
+
+- **支持 DSH 0.3.x。** `engines.dsh` 加上 `>=0.3.0-0 <0.4.0-0`。
+  旧的三段（`>=0.2.1-rc.2 <0.3.0-0 || >=0.2.2-0 <0.3.0-0`）里没有任何一段接受 0.3 的**预发布版**——
+  semver 的规矩是预发布版只有在某个比较符同一 `major.minor.patch` 且自带预发布时才被算进来，
+  所以 `0.3.0-rc.1` 落在两段之外，整个 bundle 被跳过，设置里那一栏跟着一起消失。
+- 三个 `@deepseek-ai/dsh-*` peer 范围同步放宽。`engines.dsh` 在的时候它们不参与判定，
+  但留一条自相矛盾的声明，只会让下一个读 package.json 的人多查一遍。
+- 顺手修了同一类毛病：`@deepseek-ai/cordis` peer 从 `~4.0.5` 放到 `^4.0.5`（0.3 起随行的是 4.2.0），
+  `@deepseek-ai/schemastery` peer 从 `~3.18.5` 放到 `>=3.18.5 <4.0.0`（profile 里发的是 3.19.0、安装目录是 3.20.0，
+  原来那条两个都排除在外）。`devDependencies` 同步到 `0.3.0-rc.1` / `~4.2.0` / `~3.20.0`——
+  仓库的 `node_modules` 一直是指向全局安装的符号链接，测试早就在跑 0.3，而 package.json 写着 0.2.1。
+- README 没有写版本号，不用跟着改。
+
+### 已知（这一版没动）
+
+- `ctx.sessionProjections.stateOf(session, key)` 在 0.3 里标了**废弃**，仍能用，进程内每个 key 警告一次。
+  迁移写法：`const handle = await ctx.sessionProjections.register(...)`，之后 `handle.stateOf(session)`。
+  没改的原因：改了要连 `test/registry.test.mjs` 的挂载方式一起重写。
+- **两个测试文件在 0.3 下是红的**（`test/contract.test.mjs`、`test/registry.test.mjs`）：
+  它们 import 的 `@deepseek-ai/dsh-session` 不再导出 `Session`/`SessionId`（搬去 `dsh-session-store`），
+  投影注册表现在还要先有 `sessionData` provider。**运行时不受影响**——插件本体不 import 这个包。
+
 ## [0.1.38] — 2026-11-22
 
 ### 破坏性改动（对文件夹形状而言，对使用不是）
